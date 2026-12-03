@@ -1,0 +1,1047 @@
+<!DOCTYPE html> 
+<html lang="es"> 
+<head> 
+    <meta charset="UTF-8">
+    <title>Pract4-p2 - Pueblito Grande 3D</title>
+   <style>
+        /*Da estilo al documento*/
+          body {
+              margin: 0;
+              overflow: hidden;
+          }
+          #boton {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 40px;
+            cursor: pointer;
+         
+          }
+          #activ {
+            color: green;
+          }
+     </style>
+</head>
+<body>
+ <div id="boton">
+    Para comenzar da clic en + para activar <p id="activ">(  )</p>Mira al rededor usando el mouse, pulsa Esc para parar
+  </div>   
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+      "imports":{
+            "three": "./js/three.module.js",
+            "three/OrbitControls": "./js/OrbitControls.js" ,
+              "three/PointerLockControls": "./js/PointerLockControls.js",
+              "three/interactive": "./js/three.interactive.js"
+           
+        }
+    }
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import {OrbitControls} from 'three/OrbitControls';
+    console.log(OrbitControls);
+    import {RoundedBoxGeometry} from "./js/RoundedBoxGeometry.js"
+    import Kenny from "./props/Kenny.js";
+    import Nacimiento from "./props/Nacimiento.js";
+    import { InteractionManager } from 'three/interactive';
+    import { TWEEN } from './js/tween.module.min.js';
+    import { PointerLockControls } from 'three/PointerLockControls';
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+    var renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('myCanvas'),
+        antialias: true,
+    });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x211711);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+// 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+    var scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x261a13, 0.011);
+
+//🎥🎥 Agregar una cámara de perspectiva
+   var camera = new THREE.PerspectiveCamera(70,window.innerWidth / window.innerHeight,0.1,2000
+      );
+    scene.add(camera);
+// Agregar el pointlock //
+       
+        ////////////// Añadir interactionManager //
+        var interactionManager = new InteractionManager(
+          renderer,
+          camera,
+          renderer.domElement
+        );
+ 
+        var scene =new THREE.Scene();
+  // Agregar el pointlock //
+       // CONTROLES DE CAMARA
+var boton = document.getElementById('boton');
+var activ = document.getElementById('activ');
+
+var controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.target.set(0, 4.5, -2);
+
+// Iniciar recorrido
+activ.onclick = () => {
+    boton.style.display = 'none';
+};
+
+// INTERACCIONES
+var interactionManager = new InteractionManager(
+    renderer,
+    camera,
+    renderer.domElement
+);
+    //Settings de la cámara
+    camera.position.set(0, 10, 70);
+    camera.lookAt(0, 4.5, -2);
+     //GridHelper
+      const gridHelper = new THREE.GridHelper(50,50);
+      const axesHelper = new THREE.AxesHelper(50);
+     // scene.add (gridHelper);
+     // scene.add (axesHelper);
+// 🎮 Controls
+    // Añadiendo los OrbitControls
+ 
+
+// 💡💡 Iluminación suave y envolvente
+    var ambientLight = new THREE.AmbientLight(0xffe6c7, 0.65);
+    scene.add(ambientLight);
+
+    var dirLight = new THREE.DirectionalLight(0xfff0d6, 0.72);
+    dirLight.position.set(16, 32, 22);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 90;
+    dirLight.shadow.camera.left = -38;
+    dirLight.shadow.camera.right = 38;
+    dirLight.shadow.camera.top = 28;
+    dirLight.shadow.camera.bottom = -28;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    // Luz cálida suave central en el pueblito
+    var townLight = new THREE.PointLight(0xffcb77, 3.2, 42, 2);
+    townLight.position.set(0, 6.5, 6);
+    townLight.castShadow = true;
+    townLight.shadow.bias = -0.0008;
+    scene.add(townLight);
+
+    // Luz dorada suave superior
+    var topLight = new THREE.PointLight(0xffe099, 2.0, 45, 2);
+    topLight.position.set(0, 17, -4);
+    scene.add(topLight);
+
+// 🏘️🌲🐾 Espacio para colocar los objetos - Pueblito grande
+    var pueblito = new THREE.Group();
+    scene.add(pueblito);
+
+    // Materiales comunes
+    var sandMat = new THREE.MeshStandardMaterial({ color: 0xc9a66b, roughness: 0.95 });
+    var rockMat = new THREE.MeshStandardMaterial({ color: 0x8f7655, roughness: 0.9 });
+    var darkRockMat = new THREE.MeshStandardMaterial({ color: 0x382a1e, roughness: 0.95 });
+    var whiteWallMat = new THREE.MeshStandardMaterial({ color: 0xf0ece1, roughness: 0.8 });
+    var creamWallMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.82 });
+    var adobeWallMat = new THREE.MeshStandardMaterial({ color: 0xd9b382, roughness: 0.85 });
+    var woodMat = new THREE.MeshStandardMaterial({ color: 0x7a4e28, roughness: 0.85 });
+    var darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x4a2e16, roughness: 0.9 });
+    var roofMat = new THREE.MeshStandardMaterial({ color: 0xa86b38, roughness: 0.85 });
+    var pineMat = new THREE.MeshStandardMaterial({ color: 0x1d471b, roughness: 0.85 });
+    var darkPineMat = new THREE.MeshStandardMaterial({ color: 0x133012, roughness: 0.85 });
+    var woolMat = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.9 });
+    var horseBrownMat = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.8 });
+    var donkeyGrayMat = new THREE.MeshStandardMaterial({ color: 0x8a857e, roughness: 0.85 });
+    var pigPinkMat = new THREE.MeshStandardMaterial({ color: 0xe8a598, roughness: 0.75 });
+    var dogTanMat = new THREE.MeshStandardMaterial({ color: 0xb57c3c, roughness: 0.8 });
+
+    // Suelo principal amplio
+    var groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(66, 40), sandMat);
+    groundPlane.rotation.x = -Math.PI / 2;
+    groundPlane.position.set(0, 0, 0);
+    groundPlane.receiveShadow = true;
+    pueblito.add(groundPlane);
+
+    var groundBase = new THREE.Mesh(new THREE.BoxGeometry(66, 0.9, 40), darkRockMat);
+    groundBase.position.set(0, -0.46, 0);
+    groundBase.receiveShadow = true;
+    pueblito.add(groundBase);
+
+    // Montañas y terrazas ampliadas
+    var hillLeftBase = new THREE.Mesh(new THREE.BoxGeometry(18, 3.6, 15), rockMat);
+    hillLeftBase.position.set(-20, 1.8, -4);
+    hillLeftBase.castShadow = true;
+    hillLeftBase.receiveShadow = true;
+    pueblito.add(hillLeftBase);
+
+    var hillLeftTop = new THREE.Mesh(new THREE.BoxGeometry(12, 6.8, 10), rockMat);
+    hillLeftTop.position.set(-22, 3.4, -7);
+    hillLeftTop.castShadow = true;
+    hillLeftTop.receiveShadow = true;
+    pueblito.add(hillLeftTop);
+
+    var terraceMain = new THREE.Mesh(new THREE.BoxGeometry(28, 4.4, 10), rockMat);
+    terraceMain.position.set(5, 2.2, -3);
+    terraceMain.castShadow = true;
+    terraceMain.receiveShadow = true;
+    pueblito.add(terraceMain);
+
+    var terraceUpper = new THREE.Mesh(new THREE.BoxGeometry(32, 2.8, 7.5), rockMat);
+    terraceUpper.position.set(6, 5.8, -7.5);
+    terraceUpper.castShadow = true;
+    terraceUpper.receiveShadow = true;
+    pueblito.add(terraceUpper);
+
+    var hillRight = new THREE.Mesh(new THREE.BoxGeometry(12, 4.0, 11), rockMat);
+    hillRight.position.set(24, 2.0, -4);
+    hillRight.castShadow = true;
+    hillRight.receiveShadow = true;
+    pueblito.add(hillRight);
+
+    // Cuevas bajo la terraza
+    var cave1 = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.4, 0.7), darkRockMat);
+    cave1.position.set(-2.5, 1.2, 2.0);
+    pueblito.add(cave1);
+
+    var cave2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.4, 0.7), darkRockMat);
+    cave2.position.set(4.5, 1.2, 2.0);
+    pueblito.add(cave2);
+
+    var cave3 = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.4, 0.7), darkRockMat);
+    cave3.position.set(11.5, 1.2, 2.0);
+    pueblito.add(cave3);
+
+    // Puente de madera
+    var bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.4, 2.6), woodMat);
+    bridgeDeck.position.set(-10.5, 3.6, -2.0);
+    bridgeDeck.rotation.z = -0.05;
+    bridgeDeck.castShadow = true;
+    bridgeDeck.receiveShadow = true;
+    pueblito.add(bridgeDeck);
+
+    var bridgeRailFront = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.18, 0.14), darkWoodMat);
+    bridgeRailFront.position.set(-10.5, 4.5, -0.8);
+    bridgeRailFront.rotation.z = -0.05;
+    pueblito.add(bridgeRailFront);
+
+    var bridgeRailBack = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.18, 0.14), darkWoodMat);
+    bridgeRailBack.position.set(-10.5, 4.5, -3.2);
+    bridgeRailBack.rotation.z = -0.05;
+    pueblito.add(bridgeRailBack);
+
+    // ==================== CASAS DEL PUEBLITO ====================
+
+    // Casa 1: Fortaleza superior izquierda
+    var house1 = new THREE.Mesh(new THREE.BoxGeometry(6.0, 4.0, 4.5), whiteWallMat);
+    house1.position.set(-14, 4.2, -10.5);
+    house1.castShadow = true;
+    house1.receiveShadow = true;
+    pueblito.add(house1);
+
+    var house1Roof = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.35, 4.9), roofMat);
+    house1Roof.position.set(-14, 6.35, -10.5);
+    house1Roof.castShadow = true;
+    pueblito.add(house1Roof);
+
+    var house1Door = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.8, 0.2), darkWoodMat);
+    house1Door.position.set(-14, 3.1, -8.2);
+    pueblito.add(house1Door);
+
+    // Casa 2: Superior izquierda-centro
+    var house2 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.4, 4.0), creamWallMat);
+    house2.position.set(-7.5, 3.9, -10.0);
+    house2.castShadow = true;
+    house2.receiveShadow = true;
+    pueblito.add(house2);
+
+    var house2Roof = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.35, 4.4), roofMat);
+    house2Roof.position.set(-7.5, 5.75, -10.0);
+    house2Roof.castShadow = true;
+    pueblito.add(house2Roof);
+
+    var house2Door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.6, 0.2), darkWoodMat);
+    house2Door.position.set(-7.5, 3.0, -7.95);
+    pueblito.add(house2Door);
+
+    // Casa 3: Superior centro
+    var house3 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 3.2, 4.0), whiteWallMat);
+    house3.position.set(-1.5, 3.8, -10.0);
+    house3.castShadow = true;
+    house3.receiveShadow = true;
+    pueblito.add(house3);
+
+    var house3Door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.6, 0.2), darkWoodMat);
+    house3Door.position.set(-1.5, 3.0, -7.95);
+    pueblito.add(house3Door);
+
+    // Casa 4: Torre alta central-derecha
+    var house4 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 5.8, 4.0), whiteWallMat);
+    house4.position.set(4.5, 10.1, -9.2);
+    house4.castShadow = true;
+    house4.receiveShadow = true;
+    pueblito.add(house4);
+
+    var house4Roof = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.35, 4.4), roofMat);
+    house4Roof.position.set(4.5, 13.15, -9.2);
+    house4Roof.castShadow = true;
+    pueblito.add(house4Roof);
+
+    var house4Door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.7, 0.2), darkWoodMat);
+    house4Door.position.set(4.5, 8.05, -7.15);
+    pueblito.add(house4Door);
+
+    // Casa 5: Superior derecha 1
+    var house5 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.5, 4.0), adobeWallMat);
+    house5.position.set(10.5, 8.95, -9.2);
+    house5.castShadow = true;
+    house5.receiveShadow = true;
+    pueblito.add(house5);
+
+    var house5Roof = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.35, 4.4), roofMat);
+    house5Roof.position.set(10.5, 10.85, -9.2);
+    house5Roof.castShadow = true;
+    pueblito.add(house5Roof);
+
+    var house5Door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.6, 0.2), darkWoodMat);
+    house5Door.position.set(10.5, 8.0, -7.15);
+    pueblito.add(house5Door);
+
+    // Casa 6: Superior derecha 2
+    var house6 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.6, 4.0), whiteWallMat);
+    house6.position.set(16.2, 9.0, -9.2);
+    house6.castShadow = true;
+    house6.receiveShadow = true;
+    pueblito.add(house6);
+
+    var house6Roof = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.35, 4.4), roofMat);
+    house6Roof.position.set(16.2, 10.95, -9.2);
+    house6Roof.castShadow = true;
+    pueblito.add(house6Roof);
+
+    var house6Door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.6, 0.2), darkWoodMat);
+    house6Door.position.set(16.2, 8.0, -7.15);
+    pueblito.add(house6Door);
+
+    // Casa 7: En la cima de la montaña izquierda
+    var house7 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 3.6, 4.2), whiteWallMat);
+    house7.position.set(-22.5, 8.6, -7.0);
+    house7.castShadow = true;
+    house7.receiveShadow = true;
+    pueblito.add(house7);
+
+    var house7Roof = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.35, 4.6), roofMat);
+    house7Roof.position.set(-22.5, 10.55, -7.0);
+    house7Roof.castShadow = true;
+    pueblito.add(house7Roof);
+
+    var house7Door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.7, 0.2), darkWoodMat);
+    house7Door.position.set(-22.5, 7.65, -4.85);
+    pueblito.add(house7Door);
+
+    // Casa 8: En la colina derecha
+    var house8 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 3.6, 4.2), creamWallMat);
+    house8.position.set(24.0, 5.8, -4.0);
+    house8.castShadow = true;
+    house8.receiveShadow = true;
+    pueblito.add(house8);
+
+    var house8Roof = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.35, 4.6), roofMat);
+    house8Roof.position.set(24.0, 7.75, -4.0);
+    house8Roof.castShadow = true;
+    pueblito.add(house8Roof);
+
+    var house8Door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.7, 0.2), darkWoodMat);
+    house8Door.position.set(24.0, 4.85, -1.85);
+    pueblito.add(house8Door);
+
+    // Casa 9: Terraza media izquierda
+    var house9 = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.2, 3.8), whiteWallMat);
+    house9.position.set(-2.5, 6.0, -2.0);
+    house9.castShadow = true;
+    house9.receiveShadow = true;
+    pueblito.add(house9);
+
+    var house9Roof = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.3, 4.2), roofMat);
+    house9Roof.position.set(-2.5, 7.75, -2.0);
+    house9Roof.castShadow = true;
+    pueblito.add(house9Roof);
+
+    var house9Door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.6, 0.2), darkWoodMat);
+    house9Door.position.set(-2.5, 5.2, -0.05);
+    pueblito.add(house9Door);
+
+    // Casa 10: Terraza media derecha
+    var house10 = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.4, 3.8), adobeWallMat);
+    house10.position.set(9.5, 6.1, -2.0);
+    house10.castShadow = true;
+    house10.receiveShadow = true;
+    pueblito.add(house10);
+
+    var house10Roof = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.3, 4.2), roofMat);
+    house10Roof.position.set(9.5, 7.95, -2.0);
+    house10Roof.castShadow = true;
+    pueblito.add(house10Roof);
+
+    var house10Door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.6, 0.2), darkWoodMat);
+    house10Door.position.set(9.5, 5.2, -0.05);
+    pueblito.add(house10Door);
+
+    // Casa 11: Plaza baja izquierda
+    var house11 = new THREE.Mesh(new THREE.BoxGeometry(5.4, 3.6, 4.2), whiteWallMat);
+    house11.position.set(-16.0, 1.8, 7.0);
+    house11.castShadow = true;
+    house11.receiveShadow = true;
+    pueblito.add(house11);
+
+    var house11Roof = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.35, 4.6), roofMat);
+    house11Roof.position.set(-16.0, 3.75, 7.0);
+    house11Roof.castShadow = true;
+    pueblito.add(house11Roof);
+
+    var house11Door = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.8, 0.2), darkWoodMat);
+    house11Door.position.set(-16.0, 0.9, 9.15);
+    pueblito.add(house11Door);
+
+    // Casa 12: Plaza baja centro-izquierda
+    var house12 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.5, 4.2), creamWallMat);
+    house12.position.set(-7.5, 1.75, 8.0);
+    house12.castShadow = true;
+    house12.receiveShadow = true;
+    pueblito.add(house12);
+
+    var house12Roof = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.35, 4.6), roofMat);
+    house12Roof.position.set(-7.5, 3.65, 8.0);
+    house12Roof.castShadow = true;
+    pueblito.add(house12Roof);
+
+    var house12Door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.2), darkWoodMat);
+    house12Door.position.set(-7.5, 0.9, 10.15);
+    pueblito.add(house12Door);
+
+
+    // Casa 14: Plaza baja derecha
+    var house14 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.8, 4.2), adobeWallMat);
+    house14.position.set(14.5, 1.9, 7.5);
+    house14.castShadow = true;
+    house14.receiveShadow = true;
+    pueblito.add(house14);
+
+    var house14Roof = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.35, 4.6), roofMat);
+    house14Roof.position.set(14.5, 3.95, 7.5);
+    house14Roof.castShadow = true;
+    pueblito.add(house14Roof);
+
+    var house14Door = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.9, 0.2), darkWoodMat);
+    house14Door.position.set(14.5, 0.95, 9.65);
+    pueblito.add(house14Door);
+
+    // Casa 15: Frente inferior derecha
+    var house15 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 3.4, 4.0), whiteWallMat);
+    house15.position.set(22.5, 1.7, 5.5);
+    house15.castShadow = true;
+    house15.receiveShadow = true;
+    pueblito.add(house15);
+
+    var house15Roof = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.35, 4.4), roofMat);
+    house15Roof.position.set(22.5, 3.55, 5.5);
+    house15Roof.castShadow = true;
+    pueblito.add(house15Roof);
+
+    var house15Door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.7, 0.2), darkWoodMat);
+    house15Door.position.set(22.5, 0.85, 7.55);
+    pueblito.add(house15Door);
+
+    // ==================== PINOS DEL PUEBLITO ====================
+
+    // Pino 1
+    var pine1Trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.4, 10), darkWoodMat);
+    pine1Trunk.position.set(-25, 0.7, 8.0);
+    pine1Trunk.castShadow = true;
+    pueblito.add(pine1Trunk);
+
+    var pine1Cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.8, 2.8, 10), pineMat);
+    pine1Cone1.position.set(-25, 2.3, 8.0);
+    pine1Cone1.castShadow = true;
+    pueblito.add(pine1Cone1);
+
+    var pine1Cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.35, 2.3, 10), pineMat);
+    pine1Cone2.position.set(-25, 3.7, 8.0);
+    pine1Cone2.castShadow = true;
+    pueblito.add(pine1Cone2);
+
+    var pine1Cone3 = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.8, 10), darkPineMat);
+    pine1Cone3.position.set(-25, 4.9, 8.0);
+    pine1Cone3.castShadow = true;
+    pueblito.add(pine1Cone3);
+
+    // Pino 2
+    var pine2Trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.4, 10), darkWoodMat);
+    pine2Trunk.position.set(-11.5, 0.7, 7.5);
+    pine2Trunk.castShadow = true;
+    pueblito.add(pine2Trunk);
+
+    var pine2Cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.7, 2.6, 10), darkPineMat);
+    pine2Cone1.position.set(-11.5, 2.2, 7.5);
+    pine2Cone1.castShadow = true;
+    pueblito.add(pine2Cone1);
+
+    var pine2Cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.25, 2.2, 10), darkPineMat);
+    pine2Cone2.position.set(-11.5, 3.5, 7.5);
+    pine2Cone2.castShadow = true;
+    pueblito.add(pine2Cone2);
+
+    var pine2Cone3 = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.7, 10), pineMat);
+    pine2Cone3.position.set(-11.5, 4.6, 7.5);
+    pine2Cone3.castShadow = true;
+    pueblito.add(pine2Cone3);
+
+    // Pino 3
+    var pine3Trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.4, 10), darkWoodMat);
+    pine3Trunk.position.set(-1.5, 0.7, 8.2);
+    pine3Trunk.castShadow = true;
+    pueblito.add(pine3Trunk);
+
+    var pine3Cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.7, 2.6, 10), pineMat);
+    pine3Cone1.position.set(-1.5, 2.2, 8.2);
+    pine3Cone1.castShadow = true;
+    pueblito.add(pine3Cone1);
+
+    var pine3Cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.25, 2.2, 10), pineMat);
+    pine3Cone2.position.set(-1.5, 3.5, 8.2);
+    pine3Cone2.castShadow = true;
+    pueblito.add(pine3Cone2);
+
+    var pine3Cone3 = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.7, 10), darkPineMat);
+    pine3Cone3.position.set(-1.5, 4.6, 8.2);
+    pine3Cone3.castShadow = true;
+    pueblito.add(pine3Cone3);
+
+    // Pino 4
+    var pine4Trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.4, 10), darkWoodMat);
+    pine4Trunk.position.set(9.5, 0.7, 8.0);
+    pine4Trunk.castShadow = true;
+    pueblito.add(pine4Trunk);
+
+    var pine4Cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.75, 2.7, 10), darkPineMat);
+    pine4Cone1.position.set(9.5, 2.25, 8.0);
+    pine4Cone1.castShadow = true;
+    pueblito.add(pine4Cone1);
+
+    var pine4Cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.2, 10), darkPineMat);
+    pine4Cone2.position.set(9.5, 3.55, 8.0);
+    pine4Cone2.castShadow = true;
+    pueblito.add(pine4Cone2);
+
+    var pine4Cone3 = new THREE.Mesh(new THREE.ConeGeometry(0.88, 1.7, 10), pineMat);
+    pine4Cone3.position.set(9.5, 4.65, 8.0);
+    pine4Cone3.castShadow = true;
+    pueblito.add(pine4Cone3);
+
+    // Pino 5
+    var pine5Trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.4, 10), darkWoodMat);
+    pine5Trunk.position.set(27.5, 0.7, 7.0);
+    pine5Trunk.castShadow = true;
+    pueblito.add(pine5Trunk);
+
+    var pine5Cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.8, 2.8, 10), pineMat);
+    pine5Cone1.position.set(27.5, 2.3, 7.0);
+    pine5Cone1.castShadow = true;
+    pueblito.add(pine5Cone1);
+
+    var pine5Cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.35, 2.3, 10), pineMat);
+    pine5Cone2.position.set(27.5, 3.7, 7.0);
+    pine5Cone2.castShadow = true;
+    pueblito.add(pine5Cone2);
+
+    var pine5Cone3 = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.8, 10), darkPineMat);
+    pine5Cone3.position.set(27.5, 4.9, 7.0);
+    pine5Cone3.castShadow = true;
+    pueblito.add(pine5Cone3);
+
+    // Pino 6 (en la montaña izquierda)
+    var pine6Trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 1.2, 10), darkWoodMat);
+    pine6Trunk.position.set(-16.5, 4.2, -1.5);
+    pine6Trunk.castShadow = true;
+    pueblito.add(pine6Trunk);
+
+    var pine6Cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.4, 10), pineMat);
+    pine6Cone1.position.set(-16.5, 5.5, -1.5);
+    pine6Cone1.castShadow = true;
+    pueblito.add(pine6Cone1);
+
+    var pine6Cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.0, 10), darkPineMat);
+    pine6Cone2.position.set(-16.5, 6.7, -1.5);
+    pine6Cone2.castShadow = true;
+    pueblito.add(pine6Cone2);
+
+    // Pino 7 (en la terraza central)
+    var pine7Trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 1.2, 10), darkWoodMat);
+    pine7Trunk.position.set(3.5, 5.0, -1.2);
+    pine7Trunk.castShadow = true;
+    pueblito.add(pine7Trunk);
+
+    var pine7Cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.4, 10), darkPineMat);
+    pine7Cone1.position.set(3.5, 6.3, -1.2);
+    pine7Cone1.castShadow = true;
+    pueblito.add(pine7Cone1);
+
+    var pine7Cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.0, 10), pineMat);
+    pine7Cone2.position.set(3.5, 7.5, -1.2);
+    pine7Cone2.castShadow = true;
+    pueblito.add(pine7Cone2);
+
+    // Pino 8 (en la colina derecha)
+    var pine8Trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1.3, 10), darkWoodMat);
+    pine8Trunk.position.set(19.5, 4.65, -2.0);
+    pine8Trunk.castShadow = true;
+    pueblito.add(pine8Trunk);
+
+    var pine8Cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.7, 2.5, 10), pineMat);
+    pine8Cone1.position.set(19.5, 6.0, -2.0);
+    pine8Cone1.castShadow = true;
+    pueblito.add(pine8Cone1);
+
+    var pine8Cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.1, 10), darkPineMat);
+    pine8Cone2.position.set(19.5, 7.2, -2.0);
+    pine8Cone2.castShadow = true;
+    pueblito.add(pine8Cone2);
+
+    // ==================== ANIMALES DEL PUEBLITO ====================
+
+    // Caballo café
+    var horse = new THREE.Group();
+    var horseBody = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.8, 0.65), horseBrownMat);
+    horseBody.position.set(0, 1.05, 0);
+    horseBody.castShadow = true;
+    horse.add(horseBody);
+
+    var horseNeck = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.75, 0.45), horseBrownMat);
+    horseNeck.position.set(0.85, 1.45, 0);
+    horseNeck.rotation.z = -0.35;
+    horseNeck.castShadow = true;
+    horse.add(horseNeck);
+
+    var horseHead = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.4, 0.4), horseBrownMat);
+    horseHead.position.set(1.15, 1.75, 0);
+    horseHead.rotation.z = -0.25;
+    horseHead.castShadow = true;
+    horse.add(horseHead);
+
+    var horseLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.7, 8), horseBrownMat);
+    horseLeg1.position.set(-0.65, 0.35, 0.22);
+    horseLeg1.castShadow = true;
+    horse.add(horseLeg1);
+
+    var horseLeg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.7, 8), horseBrownMat);
+    horseLeg2.position.set(-0.65, 0.35, -0.22);
+    horseLeg2.castShadow = true;
+    horse.add(horseLeg2);
+
+    var horseLeg3 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.7, 8), horseBrownMat);
+    horseLeg3.position.set(0.65, 0.35, 0.22);
+    horseLeg3.castShadow = true;
+    horse.add(horseLeg3);
+
+    var horseLeg4 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.7, 8), horseBrownMat);
+    horseLeg4.position.set(0.65, 0.35, -0.22);
+    horseLeg4.castShadow = true;
+    horse.add(horseLeg4);
+
+    horse.position.set(-5.0, 0, 12.5);
+    horse.rotation.y = 0.25;
+    pueblito.add(horse);
+
+    // Burrito gris
+    var donkey = new THREE.Group();
+    var donkeyBody = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 12), donkeyGrayMat);
+    donkeyBody.scale.set(1.4, 0.85, 0.85);
+    donkeyBody.position.set(0, 0.85, 0);
+    donkeyBody.castShadow = true;
+    donkey.add(donkeyBody);
+
+    var donkeyHead = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 12), donkeyGrayMat);
+    donkeyHead.scale.set(1.3, 0.85, 0.85);
+    donkeyHead.position.set(0.78, 1.15, 0);
+    donkeyHead.castShadow = true;
+    donkey.add(donkeyHead);
+
+    var donkeyLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.55, 8), donkeyGrayMat);
+    donkeyLeg1.position.set(-0.45, 0.28, 0.2);
+    donkeyLeg1.castShadow = true;
+    donkey.add(donkeyLeg1);
+
+    var donkeyLeg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.55, 8), donkeyGrayMat);
+    donkeyLeg2.position.set(-0.45, 0.28, -0.2);
+    donkeyLeg2.castShadow = true;
+    donkey.add(donkeyLeg2);
+
+    var donkeyLeg3 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.55, 8), donkeyGrayMat);
+    donkeyLeg3.position.set(0.45, 0.28, 0.2);
+    donkeyLeg3.castShadow = true;
+    donkey.add(donkeyLeg3);
+
+    var donkeyLeg4 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.55, 8), donkeyGrayMat);
+    donkeyLeg4.position.set(0.45, 0.28, -0.2);
+    donkeyLeg4.castShadow = true;
+    donkey.add(donkeyLeg4);
+
+    donkey.position.set(8.5, 4.4, -0.5);
+    donkey.rotation.y = -0.35;
+    pueblito.add(donkey);
+
+    // Oveja 1
+    var sheep1 = new THREE.Group();
+    var sheep1Body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), woolMat);
+    sheep1Body.scale.set(1.35, 0.85, 0.9);
+    sheep1Body.position.set(0, 0.65, 0);
+    sheep1Body.castShadow = true;
+    sheep1.add(sheep1Body);
+
+    var sheep1Head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), woolMat);
+    sheep1Head.position.set(0.58, 0.85, 0);
+    sheep1Head.castShadow = true;
+    sheep1.add(sheep1Head);
+
+    var sheep1Leg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 8), darkWoodMat);
+    sheep1Leg1.position.set(-0.3, 0.2, 0.16);
+    sheep1.add(sheep1Leg1);
+
+    var sheep1Leg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 8), darkWoodMat);
+    sheep1Leg2.position.set(-0.3, 0.2, -0.16);
+    sheep1.add(sheep1Leg2);
+
+    var sheep1Leg3 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 8), darkWoodMat);
+    sheep1Leg3.position.set(0.3, 0.2, 0.16);
+    sheep1.add(sheep1Leg3);
+
+    var sheep1Leg4 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 8), darkWoodMat);
+    sheep1Leg4.position.set(0.3, 0.2, -0.16);
+    sheep1.add(sheep1Leg4);
+
+    sheep1.position.set(6.5, 4.4, 0.6);
+    sheep1.rotation.y = 0.2;
+    pueblito.add(sheep1);
+
+    // Oveja 2
+    var sheep2 = new THREE.Group();
+    var sheep2Body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), woolMat);
+    sheep2Body.scale.set(1.35, 0.85, 0.9);
+    sheep2Body.position.set(0, 0.65, 0);
+    sheep2Body.castShadow = true;
+    sheep2.add(sheep2Body);
+
+    var sheep2Head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), woolMat);
+    sheep2Head.position.set(0.58, 0.85, 0);
+    sheep2Head.castShadow = true;
+    sheep2.add(sheep2Head);
+
+    var sheep2Leg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 8), darkWoodMat);
+    sheep2Leg1.position.set(-0.3, 0.2, 0.16);
+    sheep2.add(sheep2Leg1);
+
+    var sheep2Leg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 8), darkWoodMat);
+    sheep2Leg2.position.set(-0.3, 0.2, -0.16);
+    sheep2.add(sheep2Leg2);
+
+    var sheep2Leg3 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 8), darkWoodMat);
+    sheep2Leg3.position.set(0.3, 0.2, 0.16);
+    sheep2.add(sheep2Leg3);
+
+    var sheep2Leg4 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.4, 8), darkWoodMat);
+    sheep2Leg4.position.set(0.3, 0.2, -0.16);
+    sheep2.add(sheep2Leg4);
+
+    sheep2.position.set(-12.0, 0, 12.0);
+    sheep2.rotation.y = -0.4;
+    pueblito.add(sheep2);
+
+    // Cerdito rosado
+    var pig = new THREE.Group();
+    var pigBody = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.55), pigPinkMat);
+    pigBody.position.set(0, 0.42, 0);
+    pigBody.castShadow = true;
+    pig.add(pigBody);
+
+    var pigHead = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.45), pigPinkMat);
+    pigHead.position.set(0.55, 0.48, 0);
+    pigHead.castShadow = true;
+    pig.add(pigHead);
+
+    var pigLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8), pigPinkMat);
+    pigLeg1.position.set(-0.3, 0.11, 0.18);
+    pig.add(pigLeg1);
+
+    var pigLeg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8), pigPinkMat);
+    pigLeg2.position.set(-0.3, 0.11, -0.18);
+    pig.add(pigLeg2);
+
+    var pigLeg3 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8), pigPinkMat);
+    pigLeg3.position.set(0.3, 0.11, 0.18);
+    pig.add(pigLeg3);
+
+    var pigLeg4 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8), pigPinkMat);
+    pigLeg4.position.set(0.3, 0.11, -0.18);
+    pig.add(pigLeg4);
+
+    pig.position.set(1.5, 0, 13.0);
+    pig.rotation.y = 0.5;
+    pueblito.add(pig);
+
+    // Perrito en la plaza
+    var dog = new THREE.Group();
+    var dogBody = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.36, 0.32), dogTanMat);
+    dogBody.position.set(0, 0.42, 0);
+    dogBody.castShadow = true;
+    dog.add(dogBody);
+
+    var dogHead = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.3), dogTanMat);
+    dogHead.position.set(0.45, 0.62, 0);
+    dogHead.castShadow = true;
+    dog.add(dogHead);
+
+    var dogTail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.35, 0.1), dogTanMat);
+    dogTail.position.set(-0.45, 0.65, 0);
+    dogTail.rotation.z = 0.4;
+    dog.add(dogTail);
+
+    var dogLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.28, 8), dogTanMat);
+    dogLeg1.position.set(-0.26, 0.14, 0.1);
+    dog.add(dogLeg1);
+
+    var dogLeg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.28, 8), dogTanMat);
+    dogLeg2.position.set(-0.26, 0.14, -0.1);
+    dog.add(dogLeg2);
+
+    var dogLeg3 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.28, 8), dogTanMat);
+    dogLeg3.position.set(0.26, 0.14, 0.1);
+    dog.add(dogLeg3);
+
+    var dogLeg4 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.28, 8), dogTanMat);
+    dogLeg4.position.set(0.26, 0.14, -0.1);
+    dog.add(dogLeg4);
+
+    dog.position.set(11.5, 0, 12.2);
+    dog.rotation.y = -0.6;
+    pueblito.add(dog);
+
+    // kenny
+   var kenny = Kenny({ x: 4, y: 0.5, z: 10 });
+   kenny.scale.set(0.1, 0.1, 0.1);
+   scene.add(kenny);
+
+   var nacimiento = Nacimiento({ x: 4, y: 0, z: 9.5 });
+   nacimiento.scale.set(0.5, 0.5, 0.5);
+   scene.add(nacimiento);
+
+
+// ==================== RECORRIDO CON CUATRO ESFERAS ====================
+
+var sphereGeometry = new THREE.SphereGeometry(1.25, 24, 24);
+
+var sphereMaterials = [
+    new THREE.MeshStandardMaterial({color: 0xff3333, emissive: 0x661111}),
+    new THREE.MeshStandardMaterial({color: 0xffff00, emissive: 0x665500}),
+    new THREE.MeshStandardMaterial({color: 0x33ccff, emissive: 0x114466}),
+    new THREE.MeshStandardMaterial({color: 0x55ff66, emissive: 0x116622})
+];
+
+var puntosRecorrido = [
+    {esfera: [-27, 3, -15], destino: [-22, 2, -11]},
+    {esfera: [27, 3, -15], destino: [22, 2, -11]},
+    {esfera: [-27, 3, 15], destino: [-22, 2, 12]},
+    {esfera: [27, 3, 15], destino: [22, 2, 12]}
+];
+
+var esferasRecorrido = [];
+
+puntosRecorrido.forEach(function(punto, i) {
+    var esfera = new THREE.Mesh(sphereGeometry, sphereMaterials[i]);
+
+    esfera.position.set(
+        punto.esfera[0],
+        punto.esfera[1],
+        punto.esfera[2]
+    );
+
+    esfera.userData.destino = punto.destino;
+    scene.add(esfera);
+    esferasRecorrido.push(esfera);
+});
+
+// Cruz central
+var materialCruz = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    depthTest: false
+});
+
+var cruzVertical = new THREE.Mesh(
+    new THREE.BoxGeometry(0.018, 0.13, 0.02),
+    materialCruz
+);
+
+var cruzHorizontal = new THREE.Mesh(
+    new THREE.BoxGeometry(0.13, 0.018, 0.02),
+    materialCruz
+);
+
+cruzVertical.position.set(0, 0, -1);
+cruzHorizontal.position.set(0, 0, -1);
+
+camera.add(cruzVertical);
+camera.add(cruzHorizontal);
+
+// Detección de las esferas
+var raycaster = new THREE.Raycaster();
+var centroPantalla = new THREE.Vector2(0, 0);
+
+var esferaMirada = null;
+var tiempoMirada = 0;
+var bloqueadoPorTeletransporte = false;
+
+function teletransportar(esfera) {
+
+    if (bloqueadoPorTeletransporte) return;
+
+    bloqueadoPorTeletransporte = true;
+
+    var destino = esfera.userData.destino;
+
+    var posicion = {
+        x: camera.position.x,
+        y: camera.position.y,
+        z: camera.position.z
+    };
+
+    new TWEEN.Tween(posicion)
+        .to({
+            x: destino[0],
+            y: destino[1],
+            z: destino[2]
+        }, 1200)
+        .easing(TWEEN.Easing.Quadratic.InOut)
+        .onUpdate(function() {
+            camera.position.set(
+                posicion.x,
+                posicion.y,
+                posicion.z
+            );
+        })
+        .onComplete(function() {
+            camera.lookAt(0, 3, 0);
+
+            esferaMirada = null;
+            tiempoMirada = 0;
+
+            setTimeout(function() {
+                bloqueadoPorTeletransporte = false;
+            }, 700);
+        })
+        .start();
+}
+
+function revisarEsferaMirada(delta) {
+
+    if (!controls.isLocked || bloqueadoPorTeletransporte) return;
+
+    raycaster.setFromCamera(centroPantalla, camera);
+
+    var impactos = raycaster.intersectObjects(esferasRecorrido);
+
+    if (impactos.length > 0) {
+
+        var objetivo = impactos[0].object;
+
+        if (esferaMirada !== objetivo) {
+
+            if (esferaMirada) {
+                esferaMirada.scale.set(1, 1, 1);
+            }
+
+            esferaMirada = objetivo;
+            tiempoMirada = 0;
+
+            esferaMirada.scale.set(1.35, 1.35, 1.35);
+        }
+
+        tiempoMirada += delta;
+
+        if (tiempoMirada >= 0.7) {
+            teletransportar(objetivo);
+        }
+
+    } else {
+
+        if (esferaMirada) {
+            esferaMirada.scale.set(1, 1, 1);
+        }
+
+        esferaMirada = null;
+        tiempoMirada = 0;
+    }
+}
+
+// Redimensionar pantalla
+window.addEventListener('resize', function() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+var reloj = new THREE.Clock();
+
+// ==================== FIN DEL RECORRIDO ====================
+
+
+//🎰🎰Rendering y animación
+    requestAnimationFrame(render);
+    function render(time) {
+    //🪄🪄 Animación - 
+        var t = time * 0.001 || 0;
+        townLight.intensity = 3.0 + Math.sin(t * 2.2) * 0.35;
+
+     //🎮🎮Actualización del OrbitControls para generar la suavidad de movimiento
+    //controls.update();
+    //Llamado para renderizar y volver a llamar a la misma función (render)
+   
+function render(time) {
+
+    var t = time * 0.001 || 0;
+    var delta = reloj.getDelta();
+
+    townLight.intensity = 3.0 + Math.sin(t * 2.2) * 0.35;
+
+    TWEEN.update();
+    revisarEsferaMirada(delta);
+
+    renderer.render(scene, camera);
+
+    requestAnimationFrame(render);
+}
+
+requestAnimationFrame(render);
+
+    }
+</script>
+</body>
+</html>
